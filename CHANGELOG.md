@@ -1,5 +1,11 @@
 # nuxt-multi-app
 
+## 0.12.4
+
+### Patch Changes
+
+- 3a08344: With Vite 8.3+ and `@vitejs/plugin-vue` 6.1.0+, a mounted child with Nuxt's standard `tsconfig.json` no longer needs its standalone `nuxt prepare` before the composition runs or builds.
+
 ## 0.12.3
 
 ### Patch Changes
