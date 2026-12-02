@@ -214,6 +214,11 @@ The [external package version check](#external-package-versions) addresses a rel
 A mounted child generates files in `<child>/.nuxt/cache/nuxt-multi-app/<root-id>-<hash>`, with a separate directory for each composition.
 The child's standalone `nuxt prepare` and `nuxt build` preserve this directory; `nuxt cleanup` deletes it.
 
+The mounted child's TypeScript compiles with `vite.tsconfig` set to `tsconfig.app.json` from this directory.
+Set `vite.tsconfig` in the child's configuration or in its `overrides` to compile with another file.
+Vite honors this setting from 8.3, and `<script lang="ts">` in Vue components also needs `@vitejs/plugin-vue` 6.1.0 or later.
+Earlier versions compile with the child's own `tsconfig.json`; when it references projects of the child's standalone build, as Nuxt's standard one does, run the child's standalone `nuxt prepare` first.
+
 The root also writes `.nuxt/tsconfig.multi-app.json` (in the root's `typesDir` when one is set), a TypeScript solution that references every generated project in the composition.
 Check the root and every mounted child with the Vue-aware TypeScript checker used by your project, such as `vue-tsc`:
 

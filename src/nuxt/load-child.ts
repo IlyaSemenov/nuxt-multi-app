@@ -1,6 +1,7 @@
+import { existsSync } from "node:fs"
 import { join } from "node:path"
 
-import { buildNuxt, loadNuxt } from "nuxt/kit"
+import { buildNuxt, loadNuxt, writeTypes } from "nuxt/kit"
 import type { Nuxt, NuxtConfig } from "nuxt/schema"
 
 import type { NormalizedAppOptions } from "../options"
@@ -26,6 +27,16 @@ export async function loadChildNuxt(
     dotenv: false,
     overrides: childOverrides(app, mode),
   })
+  // Vite and `@vitejs/plugin-vue` otherwise compile TypeScript with the child's `tsconfig.json`,
+  // and Nuxt's standard one references the projects of the standalone build directory.
+  const tsconfig = join(app.buildDir, "tsconfig.app.json")
+  nuxt.options.vite.tsconfig ??= tsconfig
+  // Nuxt 4.5 can start Vite in a production build before this file exists.
+  if (mode.type === "build") {
+    nuxt.hook("build:before", async () => {
+      if (!existsSync(tsconfig)) await nuxt.runWithContext(() => writeTypes(nuxt))
+    })
+  }
   configureNuxtApp(nuxt, app, settings)
   return nuxt
 }

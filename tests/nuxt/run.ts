@@ -1084,6 +1084,7 @@ try {
   await assertPackageDeclarations()
   await assertTypeProfiles()
   await assertProjectModuleTypeProfile()
+  await removeStandaloneChildProjects()
   await assertResolverStartupFailure(
     ["node", "node_modules/nuxt/bin/nuxt.mjs", "dev", "root", "--host", "127.0.0.1"],
     workspace,
@@ -1105,6 +1106,8 @@ try {
     await rm(join(workspace, app, "app/plugins/overlap-probe.ts"))
   }
   await assertRestartableDev(workspace)
+  // The restart check runs the child's standalone `prepare`, which generates the projects again.
+  await removeStandaloneChildProjects()
   await run(["bun", "run", "nuxt", "build", "root"], workspace)
   const manifest = JSON.parse(
     await readFile(join(workspace, "root/.output/server/multi-app.json"), "utf8"),
@@ -1194,6 +1197,16 @@ async function installNestedCheckoutAsset() {
   const asset = join(workspace, NESTED_CHECKOUT_ASSET)
   await mkdir(dirname(asset), { recursive: true })
   await writeFile(asset, NESTED_CHECKOUT_ASSET)
+}
+
+/**
+ * Remove the standalone projects that the child's `tsconfig.json` references, so the composition
+ * compiles the child's TypeScript and Vue components without them.
+ */
+async function removeStandaloneChildProjects() {
+  for (const project of ["app", "server", "shared", "node"]) {
+    await rm(join(workspace, `web/.nuxt/tsconfig.${project}.json`))
+  }
 }
 
 /**
